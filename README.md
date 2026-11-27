@@ -2,7 +2,8 @@
 ### Bule Hora Elementary School Information Management System
 **ቡሌ ሆራ የመጀመሪያ ደረጃ ትምህርት ቤት መረጃ አስተዳደር ሥርዓት (ከ1ኛ - 8ኛ ክፍል)**
 
-[![Live Deployment](https://img.shields.io/badge/Render-Live%20Online-00c58e.svg?logo=render&logoColor=white)](https://bule-hora-elementary-school.onrender.com)
+[![Live on Render](https://img.shields.io/badge/Render-Live%20Online-00c58e.svg?logo=render&logoColor=white)](https://bule-hora-elementary-school.onrender.com)
+[![Live on Vercel](https://img.shields.io/badge/Vercel-Live%20Online-000000.svg?logo=vercel&logoColor=white)](https://bule-hora-school.vercel.app)
 [![Java](https://img.shields.io/badge/Java-17%2B-blue.svg?logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![Jakarta EE](https://img.shields.io/badge/Jakarta%20EE-10.0-orange.svg?logo=eclipse&logoColor=white)](https://jakarta.ee/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-00758F.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
@@ -15,8 +16,9 @@
 
 ## 🌐 Live Production Deployment
 
-The application is deployed live in production on free, high-performance cloud infrastructure:
-- **Production URL**: **[https://bule-hora-elementary-school.onrender.com](https://bule-hora-elementary-school.onrender.com)**
+The application is deployed live in production on **two** cloud platforms:
+- **Render URL**: **[https://bule-hora-elementary-school.onrender.com](https://bule-hora-elementary-school.onrender.com)**
+- **Vercel URL**: **[https://bule-hora-school.vercel.app](https://bule-hora-school.vercel.app)** *(edge proxy → Render backend)*
 - **Cloud Platform**: Render Web Services (Dockerized Java 17 Runtime & Tomcat 10.1)
 - **Database Engine**: TiDB Cloud Serverless (MySQL 8.0 Compatible, SSL Encrypted, 99.99% Uptime)
 - **Localization**: Full Bilingual Support (English & አማርኛ / Amharic)
