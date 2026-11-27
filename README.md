@@ -8,7 +8,7 @@
 [![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-00758F.svg?logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![Tomcat](https://img.shields.io/badge/Tomcat-10.1-yellow.svg?logo=apachetomcat&logoColor=white)](https://tomcat.apache.org/)
 [![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3.svg?logo=bootstrap&logoColor=white)](https://getbootstrap.com/)
-[![Tests Passing](https://img.shields.io/badge/Tests-7%2F7%20Passing-brightgreen.svg)]()
+[![Tests Passing](https://img.shields.io/badge/Tests-8%2F8%20Passing-brightgreen.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
@@ -34,7 +34,21 @@ The application is deployed live in production on free, high-performance cloud i
 
 <div align="center">
   <img src="images/studentRegisterSystem.jpg" alt="Student Registration System Dashboard" width="750" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
-  <p><em>Figure 2: Student Management and Multi-Year Academic Registration Interface</em></p>
+  <p><em>Figure 2: Student Management and Multi-Year Academic Registration Interface with Edit, Cascade Deletion & Multi-Criteria Filtering</em></p>
+</div>
+
+<br>
+
+<div align="center">
+  <img src="images/tidb_cloud_setup.jpg" alt="TiDB Cloud Serverless Cluster Setup" width="750" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <p><em>Figure 3: Managed TiDB Cloud Serverless Elastic MySQL Cluster Provisioning</em></p>
+</div>
+
+<br>
+
+<div align="center">
+  <img src="images/render_deployment_env.png" alt="Render Web Service Cloud Environment Setup" width="750" style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.5);">
+  <p><em>Figure 4: Render Production Deployment & Cloud Database Environment Variables Configuration</em></p>
 </div>
 
 ---
@@ -49,10 +63,11 @@ The application is deployed live in production on free, high-performance cloud i
 7. [High Performance & Scalability Engineering](#-7-high-performance--scalability-engineering)
 8. [Automated Testing & Quality Assurance](#-8-automated-testing--quality-assurance)
 9. [Local Setup & Quick Execution](#-9-local-setup--quick-execution)
-10. [Free Cloud Deployment Guide](#-10-free-cloud-deployment-guide)
-11. [Offline Release Archive](#-11-offline-release-archive)
-12. [Project Directory Structure](#-12-project-directory-structure)
-13. [License & Authorship](#-13-license--authorship)
+10. [Cloud Deployment: Render, Vercel & MongoDB](#-10-cloud-deployment-render-vercel--mongodb)
+11. [Roadmap & Enhancements](#-11-roadmap--enhancements)
+12. [Offline Release Archive](#-12-offline-release-archive)
+13. [Project Directory Structure](#-13-project-directory-structure)
+14. [License & Authorship](#-14-license--authorship)
 
 ---
 
@@ -73,6 +88,8 @@ Traditional paper-based school operations in elementary schools suffer from:
 
 ## 🌟 2. Key Capabilities & Solution Highlights
 
+- **Full Student Lifecycle (Edit & Cascade Delete)**: Administrators and registrars can update demographic or guardian contact details on demand, or execute clean deletion with transactional cascade cleanup across enrollments, attendance, and student user accounts with audit logging.
+- **Defensive Multi-Criteria Search & Filtering**: Real-time search across student IDs, English and Amharic names, paired with grade-level and status dropdowns (`ACTIVE`, `PROMOTED`, `TRANSFERRED`, `GRADUATED`) safeguarded against malformed query strings.
 - **Centralized User Account & Credential Provisioning**: The Administrator can register teachers and all staff roles with custom, admin-assigned usernames and passwords. Users subsequently log in using their own unique credentials every time.
 - **On-Demand Password Resets**: Administrators can reset or update passwords for any faculty or staff member at any time directly through the UI without database intervention.
 - **Historical Academic Record Preservation**: Multi-year student enrollment tables ensure that promoting a student creates a new active enrollment while archiving previous grade records without deletion.
@@ -206,7 +223,7 @@ The test suite covers unit, security, and integration validations executed autom
 | Test Suite | Scope | Execution | Status |
 |---|---|:---:|:---:|
 | `ScoreCalculationTest` | Grade thresholds (`A`-`F`), weighted averages, rank calculations | Pure Unit | ✅ Passed |
-| `StudentProgressionTest` | Multi-year promotion, enrollment status transitions, archive integrity | Integration | ✅ Passed / Auto-Isolated |
+| `StudentProgressionTest` | Multi-year promotion, enrollment status transitions, cascade deletion | Integration | ✅ Passed / Auto-Isolated |
 | `TeacherAssignmentSecurityTest` | Unauthorized class access rejection, explicit subject authorization | Security | ✅ Passed / Auto-Isolated |
 | `AuthFilterTest` | Route protection, role enforcement, unauthenticated redirects | Security Filter | ✅ Passed |
 | `DatabaseMigrationTest` | DDL execution, table creation, seed data validation | Integration | ✅ Passed / Auto-Isolated |
@@ -240,17 +257,49 @@ The test suite covers unit, security, and integration validations executed autom
 
 ---
 
-## 🌐 10. Free Cloud Deployment Guide
+## 🌐 10. Cloud Deployment: Render, Vercel & MongoDB
 
-The project is configured for free cloud hosting with zero cost:
-- **Render**: Deploys automatically via Docker and `render.yaml`.
-- **TiDB Cloud Serverless**: 100% free forever managed MySQL 8.0 cluster (5 GB storage, 99.99% uptime).
-- **Railway.app**: 1-click GitHub deployment with automatic database URL injection.
-- Complete step-by-step instructions are available in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+The platform supports multiple flexible production deployment architectures:
+
+### Option A: Render Web Services + TiDB Cloud Serverless (Active Production)
+- **Live URL**: `https://bule-hora-elementary-school.onrender.com`
+- **Render Service**: Automated Docker build (`Dockerfile`) serving Java 17 + Apache Tomcat 10.1.
+- **TiDB Cloud Serverless**: 100% free MySQL 8.0-compatible distributed database with SSL encryption.
+- **Configuration**: Uses `DATABASE_URL` (or `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`).
+
+### Option B: Vercel Micro-Frontend & Edge Proxy Architecture
+- **Use Case**: Host modern JAMstack frontends (Next.js, React, or SvelteKit) on Vercel's global CDN while communicating with the Render backend.
+- **Reverse Proxy**: Includes zero-CORS `vercel.json` rewrites:
+  ```json
+  {
+    "rewrites": [
+      { "source": "/api/:path*", "destination": "https://bule-hora-elementary-school.onrender.com/:path*" }
+    ]
+  }
+  ```
+- Detailed setup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+### Option C: MongoDB Atlas Hybrid Integration (Document & Media Storage)
+- **Use Case**: Pair the relational core with MongoDB Atlas for student digital portfolios, scanned certificates, KYC docs, and JSON event streams.
+- **Relational (MySQL/TiDB)**: Enforces ACID guarantees for grading, enrollment, attendance, and RBAC.
+- **Document Store (MongoDB)**: Scalable storage for attachments via `MONGODB_URI`.
+- Detailed configuration in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ---
 
-## 📦 11. Offline Release Archive
+## 📌 11. Roadmap & Enhancements
+
+- [x] **Edit & Delete Students**: Full support for editing student records and cascade deletion of historical enrollments with audit logging.
+- [x] **Multi-Criteria Search & Smart Filtering**: Real-time name/ID search combined with grade level and status (`ACTIVE`, `PROMOTED`, `TRANSFERRED`, `GRADUATED`) filters.
+- [x] **Defensive Query Parsing & Error Debugging**: Safeguarded numeric parameters to prevent `NumberFormatException` crashes on malformed URLs.
+- [x] **Live Render Production Deployment**: Containerized deployment live on Render with TiDB Cloud Serverless backend.
+- [x] **Multi-Platform Deployment Architecture**: Detailed guides for Render, Vercel Edge Proxy, and MongoDB Atlas hybrid document storage.
+- [ ] **Batch Import/Export**: CSV/Excel bulk upload and export of student records.
+- [ ] **Automated SMS & Telegram Alerts**: Parent notifications for attendance absences and report card publishing.
+
+---
+
+## 📦 12. Offline Release Archive
 
 For offline distribution, backups, or submission:
 - The offline archive **`bule-hora-school-management-system.zip`** is located in the workspace root.
@@ -258,7 +307,7 @@ For offline distribution, backups, or submission:
 
 ---
 
-## 📁 12. Project Directory Structure
+## 📁 13. Project Directory Structure
 
 ```
 student-registration-system/
@@ -269,7 +318,9 @@ student-registration-system/
 │   └── USER_GUIDE.md             # Comprehensive bilingual operating manual
 ├── images/
 │   ├── portal_login.png         # Screenshot of bilingual portal sign in
-│   └── studentRegisterSystem.jpg # Screenshot of student registration dashboard
+│   ├── studentRegisterSystem.jpg # Screenshot of student registration dashboard
+│   ├── tidb_cloud_setup.jpg     # Screenshot of TiDB Cloud Serverless setup
+│   └── render_deployment_env.png # Screenshot of Render environment configuration
 ├── src/
 │   ├── main/
 │   │   ├── java/
@@ -288,7 +339,7 @@ student-registration-system/
 │   │       ├── js/app.js        # Micro-interactions and counter animations
 │   │       ├── login.jsp        # Bilingual animated login portal
 │   │       └── WEB-INF/views/   # Protected JSP templates by role (admin, teacher, student...)
-│   └── test/java/               # Automated test suite (7/7 tests passing)
+│   └── test/java/               # Automated test suite (8/8 tests passing)
 ├── pom.xml                      # Maven configuration (Java 17, Tomcat 10.1 embed)
 ├── Dockerfile                   # Multi-stage production container build
 ├── render.yaml                  # Infrastructure-as-code cloud deployment manifest
@@ -298,7 +349,7 @@ student-registration-system/
 
 ---
 
-## 📄 13. License & Authorship
+## 📄 14. License & Authorship
 - **Author**: Peter Sisay
 - **Project**: Bule Hora Elementary School Management System
 - **Repository**: [https://github.com/petersisay/student-registration-system.git](https://github.com/petersisay/student-registration-system.git)

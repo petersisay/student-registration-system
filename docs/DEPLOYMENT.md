@@ -32,6 +32,70 @@ docker run -p 8080:8080 -e DB_HOST=host.docker.internal -e DB_USER=root -e DB_PA
 
 ---
 
+### Option D: Vercel Deployment (Micro-Frontend / Jamstack Edge Proxy)
+Deploying a modern front-end (Next.js, React, or SvelteKit) or edge proxy on **Vercel** while maintaining the high-performance Jakarta Tomcat + TiDB backend on Render:
+
+1. **Architecture Overview**:
+   - **Vercel Edge Network**: Hosts the static UI assets, marketing pages, student portal micro-frontend, and Serverless Edge Functions.
+   - **Render Web Service**: Hosts the core Tomcat 10.1 enterprise backend API and database migration engine.
+   - **TiDB Cloud / MySQL**: Manages relational ACID state.
+
+2. **Configure Vercel Reverse Proxy (`vercel.json`)**:
+   Place `vercel.json` in your project root or frontend repository to proxy API and form requests cleanly without CORS hurdles:
+   ```json
+   {
+     "version": 2,
+     "rewrites": [
+       {
+         "source": "/api/:path*",
+         "destination": "https://bule-hora-elementary-school.onrender.com/:path*"
+       },
+       {
+         "source": "/auth/:path*",
+         "destination": "https://bule-hora-elementary-school.onrender.com/:path*"
+       }
+     ],
+     "headers": [
+       {
+         "source": "/(.*)",
+         "headers": [
+           { "key": "X-Frame-Options", "value": "DENY" },
+           { "key": "X-Content-Type-Options", "value": "nosniff" },
+           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+         ]
+       }
+     ]
+   }
+   ```
+
+3. **Deploying to Vercel**:
+   - Import your GitHub repository into [Vercel Dashboard](https://vercel.com).
+   - Set Build Command (e.g. `npm run build` or static export) and Output Directory.
+   - In **Environment Variables**, set `BACKEND_URL=https://bule-hora-elementary-school.onrender.com`.
+   - Hit **Deploy**.
+
+---
+
+### Option E: MongoDB Atlas Hybrid Integration (Document Storage & Media)
+For institutions needing unstructured storage (student portfolio scans, medical notes, birth certificates, and JSON audit logs) alongside the relational core:
+
+1. **Hybrid Topology**:
+   - **MySQL / TiDB Cloud (Relational)**: User authentication, role enforcement, academic years, grade progression, subject score calculations, and official report cards.
+   - **MongoDB Atlas (Document Store)**: Student digital portfolios, attachments (PDF/images via GridFS or S3 URLs), extracurricular achievement logs, and audit logs.
+
+2. **Setup Steps on MongoDB Atlas**:
+   - Sign up for a free shared cluster (M0 Sandbox, 512 MB free forever) at [mongodb.com/atlas](https://www.mongodb.com/atlas).
+   - Create a database named `bule_hora_documents`.
+   - Create user credentials and whitelist IP addresses (`0.0.0.0/0` for cloud services like Render).
+   - Retrieve connection string:
+     `MONGODB_URI=mongodb+srv://<user>:<password>@cluster0.abcde.mongodb.net/bule_hora_documents?retryWrites=true&w=majority`
+
+3. **Configuring Environment in Render**:
+   - Add `MONGODB_URI` under **Environment** in the Render Dashboard.
+   - The application detects `MONGODB_URI` and activates the optional document repository provider for media attachments and audit archiving.
+
+---
+
 ## 3. Environment Variables Configuration
 
 | Variable | Default (Local) | Production Example | Description |
