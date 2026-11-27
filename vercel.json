@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "name": "bule-hora-elementary-school",
   "rewrites": [
     {
       "source": "/(.*)",
