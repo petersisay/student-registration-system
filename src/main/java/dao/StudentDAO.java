@@ -92,6 +92,10 @@ public class StudentDAO {
     }
 
     public List<Student> findAll(String search, Integer gradeNumber, int offset, int limit) {
+        return findAll(search, gradeNumber, null, offset, limit);
+    }
+
+    public List<Student> findAll(String search, Integer gradeNumber, String status, int offset, int limit) {
         List<Student> list = new ArrayList<>();
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT s.*, gl.name_en AS grade_name, gl.grade_number, cs.section_name ")
@@ -115,6 +119,10 @@ public class StudentDAO {
             params.add(gradeNumber);
             params.add(gradeNumber);
         }
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append("AND s.status = ? ");
+            params.add(status.trim());
+        }
         sql.append("ORDER BY s.id DESC LIMIT ? OFFSET ?");
         params.add(limit > 0 ? limit : 20);
         params.add(offset >= 0 ? offset : 0);
@@ -136,6 +144,10 @@ public class StudentDAO {
     }
 
     public int countAll(String search, Integer gradeNumber) {
+        return countAll(search, gradeNumber, null);
+    }
+
+    public int countAll(String search, Integer gradeNumber, String status) {
         StringBuilder sql = new StringBuilder();
         sql.append("SELECT COUNT(*) FROM students s ")
            .append("LEFT JOIN student_enrollments se ON s.id = se.student_id AND se.status = 'ACTIVE' ")
@@ -155,6 +167,10 @@ public class StudentDAO {
             sql.append("AND (gl.grade_number = ? OR s.year = ?) ");
             params.add(gradeNumber);
             params.add(gradeNumber);
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            sql.append("AND s.status = ? ");
+            params.add(status.trim());
         }
 
         try (Connection conn = DBConnection.getConnection();

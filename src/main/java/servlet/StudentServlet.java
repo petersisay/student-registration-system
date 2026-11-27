@@ -85,7 +85,20 @@ public class StudentServlet extends HttpServlet {
             default:
                 String search = request.getParameter("search");
                 String gradeStr = request.getParameter("grade");
-                Integer gradeNum = (gradeStr != null && !gradeStr.trim().isEmpty()) ? Integer.parseInt(gradeStr.trim()) : null;
+                Integer gradeNum = null;
+                if (gradeStr != null && !gradeStr.trim().isEmpty()) {
+                    try {
+                        gradeNum = Integer.parseInt(gradeStr.trim());
+                    } catch (NumberFormatException ignored) {}
+                }
+
+                String status = request.getParameter("status");
+                if (status != null) {
+                    status = status.trim().toUpperCase();
+                    if (status.isEmpty() || "ALL".equalsIgnoreCase(status)) {
+                        status = null;
+                    }
+                }
 
                 int page = 1;
                 String pageStr = request.getParameter("page");
@@ -95,8 +108,8 @@ public class StudentServlet extends HttpServlet {
                 int limit = 15;
                 int offset = (page - 1) * limit;
 
-                List<Student> list = studentDAO.findAll(search, gradeNum, offset, limit);
-                int totalCount = studentDAO.countAll(search, gradeNum);
+                List<Student> list = studentDAO.findAll(search, gradeNum, status, offset, limit);
+                int totalCount = studentDAO.countAll(search, gradeNum, status);
                 int totalPages = (int) Math.ceil((double) totalCount / limit);
 
                 request.setAttribute("students", list);
@@ -105,6 +118,7 @@ public class StudentServlet extends HttpServlet {
                 request.setAttribute("totalPages", totalPages);
                 request.setAttribute("search", search);
                 request.setAttribute("selectedGrade", gradeNum);
+                request.setAttribute("selectedStatus", status);
                 request.setAttribute("gradeLevels", academicDAO.getAllGradeLevels());
 
                 request.getRequestDispatcher("/WEB-INF/views/student/list.jsp").forward(request, response);

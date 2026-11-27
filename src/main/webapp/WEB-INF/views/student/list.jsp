@@ -14,6 +14,7 @@
     int totalPages = (request.getAttribute("totalPages") != null) ? (int) request.getAttribute("totalPages") : 1;
     String search = (String) request.getAttribute("search");
     Integer selectedGrade = (Integer) request.getAttribute("selectedGrade");
+    String selectedStatus = (String) request.getAttribute("selectedStatus");
 %>
 <jsp:include page="/WEB-INF/views/common/header.jsp" />
 
@@ -54,13 +55,13 @@
 <!-- Search & Filtering Bar -->
 <div class="card-modern mb-4 p-3">
     <form action="<%= ctx %>/students" method="get" class="row g-2 align-items-center">
-        <div class="col-md-6 col-lg-7">
+        <div class="col-md-5 col-lg-5">
             <div class="input-group">
                 <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-search"></i></span>
-                <input type="text" name="search" class="form-control border-start-0" placeholder="Search by English name, Amharic name, or ID number..." value="<%= search != null ? search : "" %>">
+                <input type="text" name="search" class="form-control border-start-0" placeholder="Search by name, ID, or Amharic name..." value="<%= search != null ? search : "" %>">
             </div>
         </div>
-        <div class="col-md-4 col-lg-3">
+        <div class="col-md-3 col-lg-3">
             <select name="grade" class="form-select">
                 <option value="">All Elementary Grades (1-8)</option>
                 <% if (gradeLevels != null) {
@@ -72,11 +73,20 @@
                 } %>
             </select>
         </div>
+        <div class="col-md-2 col-lg-2">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="ACTIVE" <%= "ACTIVE".equalsIgnoreCase(selectedStatus) ? "selected" : "" %>>Active (ገባሪ)</option>
+                <option value="PROMOTED" <%= "PROMOTED".equalsIgnoreCase(selectedStatus) ? "selected" : "" %>>Promoted (የተሸጋገረ)</option>
+                <option value="TRANSFERRED" <%= "TRANSFERRED".equalsIgnoreCase(selectedStatus) ? "selected" : "" %>>Transferred (የተዛወረ)</option>
+                <option value="GRADUATED" <%= "GRADUATED".equalsIgnoreCase(selectedStatus) ? "selected" : "" %>>Graduated (የተመረቀ)</option>
+            </select>
+        </div>
         <div class="col-md-2 col-lg-2 d-flex gap-2">
             <button type="submit" class="btn btn-shine btn-shine-primary w-100">
                 <i class="bi bi-funnel"></i> <%= I18nUtil.getMessage(currentLocale, "btn.filter") %>
             </button>
-            <a href="<%= ctx %>/students" class="btn btn-outline-secondary">
+            <a href="<%= ctx %>/students" class="btn btn-outline-secondary" title="Clear Filters">
                 <i class="bi bi-arrow-counterclockwise"></i>
             </a>
         </div>
@@ -153,7 +163,7 @@
             <ul class="pagination pagination-sm mb-0">
                 <% for (int p = 1; p <= totalPages; p++) { %>
                     <li class="page-item <%= p == currentPage ? "active" : "" %>">
-                        <a class="page-link" href="<%= ctx %>/students?page=<%= p %><%= search != null ? "&search=" + search : "" %><%= selectedGrade != null ? "&grade=" + selectedGrade : "" %>"><%= p %></a>
+                        <a class="page-link" href="<%= ctx %>/students?page=<%= p %><%= search != null ? "&search=" + search : "" %><%= selectedGrade != null ? "&grade=" + selectedGrade : "" %><%= selectedStatus != null ? "&status=" + selectedStatus : "" %>"><%= p %></a>
                     </li>
                 <% } %>
             </ul>
