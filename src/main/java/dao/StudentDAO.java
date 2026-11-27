@@ -264,6 +264,26 @@ public class StudentDAO {
         return false;
     }
 
+    public boolean delete(int id) {
+        Student student = findById(id);
+        String sql = "DELETE FROM students WHERE id = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            boolean deleted = ps.executeUpdate() > 0;
+            if (deleted && student != null && student.getUserId() != null && student.getUserId() > 0) {
+                try (PreparedStatement psUser = conn.prepareStatement("DELETE FROM users WHERE id = ?")) {
+                    psUser.setInt(1, student.getUserId());
+                    psUser.executeUpdate();
+                } catch (SQLException ignored) {}
+            }
+            return deleted;
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     public List<StudentEnrollment> getEnrollmentHistory(int studentId) {
         List<StudentEnrollment> list = new ArrayList<>();
         String sql = "SELECT se.*, ay.name AS year_name, gl.name_en AS grade_name, gl.grade_number, cs.section_name " +

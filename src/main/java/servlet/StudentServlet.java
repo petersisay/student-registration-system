@@ -52,6 +52,24 @@ public class StudentServlet extends HttpServlet {
                 request.getRequestDispatcher("/WEB-INF/views/student/form.jsp").forward(request, response);
                 break;
 
+            case "delete":
+                HttpSession sDel = request.getSession(false);
+                User curUser = (sDel != null) ? (User) sDel.getAttribute("currentUser") : null;
+                if (curUser != null && (curUser.getRole() == Role.ADMIN || curUser.getRole() == Role.REGISTRAR)) {
+                    String delIdStr = request.getParameter("id");
+                    if (delIdStr != null && !delIdStr.trim().isEmpty()) {
+                        int delId = Integer.parseInt(delIdStr.trim());
+                        Student toDel = studentDAO.findById(delId);
+                        boolean ok = studentDAO.delete(delId);
+                        if (ok && toDel != null) {
+                            schoolOpsDAO.logAudit(new AuditLog(curUser.getId(), "DELETE_STUDENT", "STUDENT", String.valueOf(delId),
+                                    "Deleted student: " + toDel.getFullNameEn() + " (" + toDel.getStudentIdNumber() + ")", request.getRemoteAddr()));
+                        }
+                    }
+                }
+                response.sendRedirect(request.getContextPath() + "/students?msg=deleted");
+                break;
+
             case "view":
                 int id = Integer.parseInt(request.getParameter("id"));
                 Student student = studentDAO.findById(id);

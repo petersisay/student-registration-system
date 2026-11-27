@@ -79,4 +79,31 @@ public class StudentProgressionTest {
         assertTrue(foundPromoted, "Historical Grade 1 enrollment was safely preserved as PROMOTED");
         assertTrue(foundActiveNextYear, "New Grade 2 enrollment is active for the new academic year");
     }
+
+    @Test
+    @DisplayName("Delete student and ensure complete cascade of enrollment records")
+    void testStudentDeletionCascadesCleanly() {
+        assumeTrue(util.DBConnection.isAvailable(), "Skipping test: Database is not reachable in current environment.");
+        StudentDAO studentDAO = new StudentDAO();
+
+        Student temp = new Student();
+        temp.setStudentIdNumber("DEL-TEST-" + System.currentTimeMillis() % 10000);
+        temp.setFullNameEn("Delete Me");
+        temp.setFullNameAm("ይሰረዝ");
+        temp.setName("Delete Me");
+        temp.setGender("FEMALE");
+        temp.setYear(1);
+        temp.setStatus("ACTIVE");
+
+        int id = studentDAO.create(temp);
+        assertTrue(id > 0, "Created student ID should be positive");
+
+        studentDAO.enrollStudent(id, 1, 1, 1, "ACTIVE");
+        assertEquals(1, studentDAO.getEnrollmentHistory(id).size());
+
+        boolean deleted = studentDAO.delete(id);
+        assertTrue(deleted, "Student deletion should return true");
+        assertNull(studentDAO.findById(id), "Deleted student should no longer be found");
+        assertEquals(0, studentDAO.getEnrollmentHistory(id).size(), "Enrollment history should be cascade deleted");
+    }
 }

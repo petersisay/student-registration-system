@@ -56,6 +56,9 @@
                 <a href="<%= ctx %>/students?action=edit&id=<%= student != null ? student.getId() : 0 %>" class="btn btn-shine btn-shine-outline w-100">
                     <i class="bi bi-pencil"></i> <%= I18nUtil.getMessage(currentLocale, "btn.edit") %> Student Profile
                 </a>
+                <a href="<%= ctx %>/students?action=delete&id=<%= student != null ? student.getId() : 0 %>" class="btn btn-outline-danger w-100 mt-2" onclick="return confirm('Are you sure you want to permanently delete this student record and historical enrollments?');">
+                    <i class="bi bi-trash"></i> Delete Student Record
+                </a>
             </div>
         </div>
     </div>
