@@ -36,7 +36,12 @@
 
 <% if ("saved".equals(request.getParameter("msg"))) { %>
     <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle-fill me-2"></i> Student registration/update successfully saved to the database.
+        <i class="bi bi-check-circle-fill me-2"></i> New student registration successfully saved to the database.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+<% } else if ("updated".equals(request.getParameter("msg"))) { %>
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> Student profile and academic placement successfully updated.
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 <% } else if ("deleted".equals(request.getParameter("msg"))) { %>
@@ -123,7 +128,7 @@
                                 <a href="<%= ctx %>/students?action=edit&id=<%= s.getId() %>" class="btn btn-sm btn-outline-secondary ms-1" title="Edit Student">
                                     <i class="bi bi-pencil"></i>
                                 </a>
-                                <a href="<%= ctx %>/students?action=delete&id=<%= s.getId() %>" class="btn btn-sm btn-outline-danger ms-1" title="Delete Student" onclick="return confirm('Are you sure you want to delete <%= s.getFullNameEn().replace("'", "\\'") %>? This action will remove all historical enrollments.');">
+                                <a href="<%= ctx %>/students?action=delete&id=<%= s.getId() %>" class="btn btn-sm btn-outline-danger ms-1" title="Delete Student" onclick="return confirm('Are you sure you want to delete <%= s.getFullNameEn() != null ? s.getFullNameEn().replace("'", "\\'") : "this student" %>? This action will remove all historical enrollments.');">
                                     <i class="bi bi-trash"></i>
                                 </a>
                             </td>

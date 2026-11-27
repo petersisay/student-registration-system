@@ -58,13 +58,15 @@ public class StudentServlet extends HttpServlet {
                 if (curUser != null && (curUser.getRole() == Role.ADMIN || curUser.getRole() == Role.REGISTRAR)) {
                     String delIdStr = request.getParameter("id");
                     if (delIdStr != null && !delIdStr.trim().isEmpty()) {
-                        int delId = Integer.parseInt(delIdStr.trim());
-                        Student toDel = studentDAO.findById(delId);
-                        boolean ok = studentDAO.delete(delId);
-                        if (ok && toDel != null) {
-                            schoolOpsDAO.logAudit(new AuditLog(curUser.getId(), "DELETE_STUDENT", "STUDENT", String.valueOf(delId),
-                                    "Deleted student: " + toDel.getFullNameEn() + " (" + toDel.getStudentIdNumber() + ")", request.getRemoteAddr()));
-                        }
+                        try {
+                            int delId = Integer.parseInt(delIdStr.trim());
+                            Student toDel = studentDAO.findById(delId);
+                            boolean ok = studentDAO.delete(delId);
+                            if (ok && toDel != null) {
+                                schoolOpsDAO.logAudit(new AuditLog(curUser.getId(), "DELETE_STUDENT", "STUDENT", String.valueOf(delId),
+                                        "Deleted student: " + toDel.getFullNameEn() + " (" + toDel.getStudentIdNumber() + ")", request.getRemoteAddr()));
+                            }
+                        } catch (NumberFormatException ignored) {}
                     }
                 }
                 response.sendRedirect(request.getContextPath() + "/students?msg=deleted");
@@ -116,6 +118,26 @@ public class StudentServlet extends HttpServlet {
 
         HttpSession session = request.getSession(false);
         User currentUser = (User) session.getAttribute("currentUser");
+
+        String action = request.getParameter("action");
+        if ("delete".equalsIgnoreCase(action)) {
+            if (currentUser != null && (currentUser.getRole() == Role.ADMIN || currentUser.getRole() == Role.REGISTRAR)) {
+                String delIdStr = request.getParameter("id");
+                if (delIdStr != null && !delIdStr.trim().isEmpty()) {
+                    try {
+                        int delId = Integer.parseInt(delIdStr.trim());
+                        Student toDel = studentDAO.findById(delId);
+                        boolean ok = studentDAO.delete(delId);
+                        if (ok && toDel != null) {
+                            schoolOpsDAO.logAudit(new AuditLog(currentUser.getId(), "DELETE_STUDENT", "STUDENT", String.valueOf(delId),
+                                    "Deleted student: " + toDel.getFullNameEn() + " (" + toDel.getStudentIdNumber() + ")", request.getRemoteAddr()));
+                        }
+                    } catch (NumberFormatException ignored) {}
+                }
+            }
+            response.sendRedirect(request.getContextPath() + "/students?msg=deleted");
+            return;
+        }
 
         String idStr = request.getParameter("id");
         String studentIdNum = request.getParameter("studentIdNumber");
@@ -194,6 +216,6 @@ public class StudentServlet extends HttpServlet {
             }
         }
 
-        response.sendRedirect(request.getContextPath() + "/students?msg=saved");
+        response.sendRedirect(request.getContextPath() + "/students?msg=" + (s.getId() > 0 ? "updated" : "saved"));
     }
 }
